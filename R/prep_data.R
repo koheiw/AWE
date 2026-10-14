@@ -69,6 +69,7 @@ prep_data <- function(data, anchor, lang, dir, dim = 100, vocab_size = 20000,
   attr(map, "concatenator") <- concat(data)
   #attr(map, "vocab_size") <- vocab_size
   #attr(map, "min_simil") <- min_simil
+  attr(map, "docname") <- docnames(data)
   attr(map, "version") <- utils::packageVersion("AWE")
   rownames(map) <- NULL
 

@@ -33,7 +33,13 @@ train_models <- function(lang, dir, dim = 100, sample = 0.1, lang0 = lang, model
     suffix <- ""
   }
 
-  file <- file.path(dir, paste0("word2vec_", param$lang, "_k", param$dim, suffix, ".rds"))
+  doc2vec <- identical(getOption("AWE.model", "word2vec"), "doc2vec")
+
+  if (doc2vec) {
+    file <- file.path(dir, paste0("doc2vec_", param$lang, "_k", param$dim, suffix, ".rds"))
+  } else {
+    file <- file.path(dir, paste0("word2vec_", param$lang, "_k", param$dim, suffix, ".rds"))
+  }
   if (length(file) && all(file.exists(file))) {
     message(msg(" ...abort (%s contains all the models).", dir))
     message("Finished training embeddings with anchors.")
@@ -59,11 +65,19 @@ train_models <- function(lang, dir, dim = 100, sample = 0.1, lang0 = lang, model
     if (dim != model$dim)
       stop("The values of dim must match between the model and data")
   }
-  wov <- train_word2vec(toks, dim, model)
+  if (doc2vec) {
+    mod <- train_doc2vec(toks, dim, model)
+  } else {
+    mod <- train_word2vec(toks, dim, model)
+  }
 
   if (getOption("AWE.save.internal", FALSE)) {
-    e <- file.path(dir, paste0("word2vec_internal", "_k", dim, suffix, ".rds"))
-    saveRDS(wov, e)
+    if (doc2vec) {
+      e <- file.path(dir, paste0("doc2vec_internal", "_k", dim, suffix, ".rds"))
+    } else {
+      e <- file.path(dir, paste0("word2vec_internal", "_k", dim, suffix, ".rds"))
+    }
+    saveRDS(mod, e)
   }
 
   for (i in seq_len(nrow(param))) {
@@ -72,8 +86,11 @@ train_models <- function(lang, dir, dim = 100, sample = 0.1, lang0 = lang, model
 
     # create word vectors from anchors
     m <- readRDS(file.path(dir, paste0("map_", p$lang, "_k", p$dim, ".rds")))
-    w <- create_word2vec(wov, m)
-
+    if (doc2vec) {
+      w <- create_doc2vec(mod, m)
+    } else {
+      w <- create_word2vec(mod, m)
+    }
     message(msg(" ...saving '%s' model (%s)", p$lang, f))
     saveRDS(w, f)
   }
@@ -94,6 +111,19 @@ train_word2vec <- function(x, dim, model = NULL) {
   )
 }
 
+train_doc2vec <- function(x, dim, model = NULL) {
+  wordvector::textmodel_doc2vec(
+    x,
+    dim,
+    tolower = getOption("AWE.doc2vec.tolower", TRUE),
+    verbose = getOption("AWE.doc2vec.verbose", TRUE),
+    iter = getOption("AWE.doc2vec.iter", 10),
+    type = getOption("AWE.doc2vec.type", "sg"),
+    model = model
+  )
+}
+
+
 create_word2vec <- function(x, map) {
 
   freq <- get_freq(map)
@@ -110,6 +140,20 @@ create_word2vec <- function(x, map) {
     frequency = freq,
     concatenator = attr(map, "concatenator"),
     tolower <- getOption("AWE.word2vec.tolower", TRUE)
+  )
+}
+
+create_doc2vec <- function(x, map) {
+
+  freq <- get_freq(map)
+
+  d <- x$values$doc[attr(map, "docname"),]
+
+  wordvector::as.textmodel_doc2vec(
+    d,
+    frequency = freq,
+    concatenator = attr(map, "concatenator"),
+    tolower <- getOption("AWE.doc2vec.tolower", TRUE)
   )
 }
 
