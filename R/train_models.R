@@ -54,7 +54,7 @@ train_models <- function(lang, dir, dim = 100, sample = 0.1, lang0 = lang, model
     message(msg(" ...loading '%s' tokens (%s)", l, f))
     x <- as.tokens_xptr(readRDS(f))
     x <- tokens_sample(x, ndoc(x) * sample, verbose = FALSE)
-    docnames(x) <- paste0(l, "_", docnames(x))
+    #docnames(x) <- paste0(l, "_", docnames(x))
     message(msg(" ......%s documents (%s tokens, %s types)",
                 ndoc(x), sum(ntoken(x)), length(types(x))))
     return(x)
@@ -118,7 +118,7 @@ train_doc2vec <- function(x, dim, model = NULL) {
     tolower = getOption("AWE.doc2vec.tolower", TRUE),
     verbose = getOption("AWE.doc2vec.verbose", TRUE),
     iter = getOption("AWE.doc2vec.iter", 10),
-    type = getOption("AWE.doc2vec.type", "sg"),
+    type = getOption("AWE.doc2vec.type", "dm"),
     model = model
   )
 }

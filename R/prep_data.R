@@ -34,6 +34,7 @@ prep_data <- function(data, anchor, lang, dir, dim = 100, vocab_size = 20000,
   max_anchors <- check_integer(max_anchors, min = 1, max = 100)
   compound <- check_logical(compound)
 
+
   message(msg("Mapping '%s' words to anchors...", lang))
 
   dir.create(dir, showWarnings = FALSE, recursive = TRUE)
@@ -45,6 +46,7 @@ prep_data <- function(data, anchor, lang, dir, dim = 100, vocab_size = 20000,
   }
 
   data <- as.tokens_xptr(data)
+  docnames(data) <- paste0("[", lang, "]", docid(data))
 
   if (compound) {
     if (identical(concat(data), "")) {
