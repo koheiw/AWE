@@ -89,6 +89,7 @@ train_word2vec <- function(x, dim, model = NULL) {
     tolower = getOption("AWE.word2vec.tolower", TRUE),
     verbose = getOption("AWE.word2vec.verbose", TRUE),
     iter = getOption("AWE.word2vec.iter", 10),
+    alpha = getOption("AWE.word2vec.alpha", 0.05),
     type = getOption("AWE.word2vec.type", "sg"),
     model = model
   )
