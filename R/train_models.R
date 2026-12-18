@@ -139,7 +139,7 @@ create_word2vec <- function(x, map) {
     w,
     frequency = freq,
     concatenator = attr(map, "concatenator"),
-    tolower <- getOption("AWE.word2vec.tolower", TRUE)
+    tolower = getOption("AWE.word2vec.tolower", TRUE)
   )
 }
 
@@ -147,13 +147,16 @@ create_doc2vec <- function(x, map) {
 
   freq <- get_freq(map)
 
-  d <- x$values$doc[attr(map, "docname"),]
+  m <- intersect(attr(map, "docname"), rownames(x$values$doc))
+  d <- x$values$doc[m,]
+  # remove language prefix
+  rownames(d) <- stringi::stri_replace_all_regex(rownames(d), "^\\[.+?\\]\\s", "")
 
   wordvector::as.textmodel_doc2vec(
     d,
     frequency = freq,
     concatenator = attr(map, "concatenator"),
-    tolower <- getOption("AWE.doc2vec.tolower", TRUE)
+    tolower = getOption("AWE.doc2vec.tolower", TRUE)
   )
 }
 

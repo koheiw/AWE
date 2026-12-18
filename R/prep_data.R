@@ -46,7 +46,7 @@ prep_data <- function(data, anchor, lang, dir, dim = 100, vocab_size = 20000,
   }
 
   data <- as.tokens_xptr(data)
-  docnames(data) <- paste0("[", lang, "]", docid(data))
+  docnames(data, unique_docnames = FALSE) <- paste0("[", lang, "] ", docid(data))
 
   if (compound) {
     if (identical(concat(data), "")) {

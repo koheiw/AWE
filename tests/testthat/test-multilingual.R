@@ -94,6 +94,20 @@ test_that("train_models works", {
 
 })
 
+test_that("train_models produces doc2vec", {
+
+  withr::local_options(list(AWE.model = "doc2vec",
+                            AWE.doc2vec.iter = 1,
+                            AWE.doc2vec.verbose = FALSE))
+
+  expect_message(
+    f <- train_models(c("en", "de", "ja"), dir = d),
+    "Training embeddings with anchors [en, de, ja]", fixed = TRUE
+  )
+
+
+})
+
 test_that("translate works", {
 
   # translate
